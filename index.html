@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Celestia | Astrology & Horoscope</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: #06152e;
+        color: white;
+        overflow-x: hidden;
+    }
+
+    /* ---------- BACKGROUND STARS ---------- */
+
+    body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.45;
+        background-image:
+            radial-gradient(circle, #ffffff 1px, transparent 1px),
+            radial-gradient(circle, #ffe58a 1px, transparent 1px);
+        background-size: 80px 80px, 120px 120px;
+        background-position: 20px 30px, 60px 90px;
+        z-index: -1;
+    }
+
+    /* ---------- NAVBAR ---------- */
+
+    nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: rgba(4, 20, 45, 0.94);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(73, 229, 214, 0.35);
+        padding: 15px 7%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .logo {
+        font-size: 25px;
+        font-weight: bold;
+        color: #ffd86b;
+        letter-spacing: 1px;
+    }
+
+    .logo span {
+        color: #45e5d6;
+    }
+
+    nav a {
+        color: white;
+        text-decoration: none;
+        margin-left: 22px;
+        font-size: 14px;
+        transition: 0.3s;
+    }
+
+    nav a:hover {
+        color: #ffd86b;
+    }
+
+    /* ---------- HERO ---------- */
+
+    .hero {
+        min-height: 650px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 70px 20px;
+        position: relative;
+    }
+
+    .moon {
+        width: 170px;
+        height: 170px;
+        border-radius: 50%;
+        margin: auto auto 25px;
+        background: linear-gradient(135deg, #fff4a3, #f6bd45);
+        box-shadow:
+            0 0 30px #ffd65a,
+            0 0 80px rgba(255, 214, 90, 0.35);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 80px;
+    }
+
+    .hero h1 {
+        font-size: clamp(45px, 8vw, 85px);
+        background: linear-gradient(90deg, #ffffff, #45e5d6, #ffd86b);
+        -webkit-background-clip: text;
+        color: transparent;
+        margin-bottom: 15px;
+    }
+
+    .hero p {
+        max-width: 700px;
+        margin: auto;
+        color: #c6d7ed;
+        font-size: 18px;
+        line-height: 1.7;
+    }
+
+    .hero-btn {
+        display: inline-block;
+        margin-top: 30px;
+        padding: 14px 30px;
+        border-radius: 30px;
+        background: linear-gradient(90deg, #11b8ae, #ffd15c);
+        color: #06152e;
+        text-decoration: none;
+        font-weight: bold;
+        box-shadow: 0 8px 25px rgba(69,229,214,0.25);
+        transition: 0.3s;
+    }
+
+    .hero-btn:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 30px rgba(255,216,107,0.35);
+    }
+
+    /* ---------- SECTION ---------- */
+
+    section {
+        padding: 75px 7%;
+    }
+
+    .section-title {
+        text-align: center;
+        margin-bottom: 45px;
+    }
+
+    .section-title h2 {
+        font-size: 38px;
+        color: #ffd86b;
+        margin-bottom: 10px;
+    }
+
+    .section-title p {
+        color: #9eb4cf;
+    }
+
+    /* ---------- ZODIAC ---------- */
+
+    .zodiac-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 18px;
+        max-width: 1100px;
+        margin: auto;
+    }
+
+    .zodiac {
+        background: rgba(15, 42, 74, 0.8);
+        border: 1px solid rgba(69,229,214,0.25);
+        border-radius: 18px;
+        padding: 22px 10px;
+        text-align: center;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .zodiac:hover {
+        transform: translateY(-7px);
+        border-color: #ffd86b;
+        box-shadow: 0 10px 30px rgba(69,229,214,0.18);
+    }
+
+    .zodiac .symbol {
+        font-size: 38px;
+        margin-bottom: 10px;
+    }
+
+    .zodiac h3 {
+        color: #45e5d6;
+        margin-bottom: 5px;
+    }
+
+    .zodiac small {
+        color: #aebfd5;
+    }
+
+    #zodiacResult {
+        max-width: 700px;
+        margin: 30px auto 0;
+        padding: 25px;
+        border-radius: 18px;
+        text-align: center;
+        background: linear-gradient(135deg, #0c3451, #12315a);
+        border: 1px solid #45e5d6;
+        display: none;
+    }
+
+    #zodiacResult h3 {
+        color: #ffd86b;
+        font-size: 25px;
+        margin-bottom: 10px;
+    }
+
+    /* ---------- CARDS ---------- */
+
+    .tools {
+        background: linear-gradient(180deg, #071a36, #092647);
+    }
+
+    .tool-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 25px;
+        max-width: 1200px;
+        margin: auto;
+    }
+
+    .card {
+        background: rgba(10, 35, 65, 0.92);
+        border: 1px solid rgba(69,229,214,0.25);
+        border-radius: 22px;
+        padding: 28px;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+        transition: 0.3s;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(255,216,107,0.65);
+    }
+
+    .card h3 {
+        color: #45e5d6;
+        margin-bottom: 8px;
+        font-size: 22px;
+    }
+
+    .card .icon {
+        font-size: 38px;
+        margin-bottom: 12px;
+    }
+
+    .card p {
+        color: #aebfd5;
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 18px;
+    }
+
+    input,
+    select {
+        width: 100%;
+        padding: 12px 14px;
+        margin: 7px 0;
+        border: 1px solid #315879;
+        border-radius: 10px;
+        background: #061a34;
+        color: white;
+        outline: none;
+    }
+
+    input:focus,
+    select:focus {
+        border-color: #45e5d6;
+        box-shadow: 0 0 8px rgba(69,229,214,0.2);
+    }
+
+    button {
+        width: 100%;
+        border: none;
+        padding: 12px;
+        margin-top: 10px;
+        border-radius: 10px;
+        background: linear-gradient(90deg, #12bdb1, #f6c957);
+        color: #06152e;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 7px 20px rgba(69,229,214,0.25);
+    }
+
+    .result {
+        margin-top: 15px;
+        padding: 12px;
+        border-radius: 10px;
+        background: rgba(69,229,214,0.08);
+        border-left: 3px solid #ffd86b;
+        color: #eaf7ff;
+        min-height: 20px;
+    }
+
+    /* ---------- BMI ---------- */
+
+    .bmi-meter {
+        height: 12px;
+        border-radius: 20px;
+        margin-top: 15px;
+        background: linear-gradient(
+            90deg,
+            #45e5d6 0%,
+            #45e5d6 25%,
+            #ffd86b 25%,
+            #ffd86b 60%,
+            #f49a63 60%,
+            #f49a63 80%,
+            #e96c72 80%
+        );
+    }
+
+    /* ---------- FRUIT FARM ---------- */
+
+    .garden {
+        margin-top: 20px;
+        display: grid;
+        gap: 7px;
+        justify-content: center;
+    }
+
+    .fruit {
+        width: 55px;
+        height: 55px;
+        background: linear-gradient(145deg, #0d4860, #08304c);
+        border: 1px solid #45e5d6;
+        border-radius: 12px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 30px;
+        animation: pop 0.3s ease;
+    }
+
+    @keyframes pop {
+        from {
+            transform: scale(0);
+        }
+        to {
+            transform: scale(1);
+        }
+    }
+
+    /* ---------- COIN ---------- */
+
+    .coin-area {
+        text-align: center;
+        padding: 10px;
+    }
+
+    #coin {
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #fff2a1, #d99b24);
+        border: 5px solid #ffd86b;
+        box-shadow: 0 0 25px rgba(255,216,107,0.35);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 5px auto 20px;
+        font-size: 52px;
+    }
+
+    .flip-animation {
+        animation: flip 0.7s linear;
+    }
+
+    @keyframes flip {
+        0% { transform: rotateY(0); }
+        100% { transform: rotateY(720deg); }
+    }
+
+    .counts {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 18px;
+        color: #c8d8e8;
+    }
+
+    .counts strong {
+        display: block;
+        color: #ffd86b;
+        font-size: 25px;
+    }
+
+    /* ---------- CAKE ---------- */
+
+    .radio-group {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 8px;
+    }
+
+    .radio-group label {
+        color: #c7d7e7;
+        font-size: 14px;
+    }
+
+    .radio-group input {
+        width: auto;
+        margin-right: 4px;
+    }
+
+    /* ---------- DOM DEMO ---------- */
+
+    .dom-demo {
+        max-width: 900px;
+        margin: auto;
+        text-align: center;
+        padding: 35px;
+        border-radius: 25px;
+        background: linear-gradient(135deg, #0c3150, #102c58);
+        border: 1px solid rgba(69,229,214,0.35);
+    }
+
+    #demoText {
+        font-size: 25px;
+        color: #ffd86b;
+        margin: 20px;
+        transition: 0.3s;
+    }
+
+    .event-buttons {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .event-buttons button {
+        width: auto;
+        padding: 11px 20px;
+    }
+
+    /* ---------- FOOTER ---------- */
+
+    footer {
+        padding: 45px 20px;
+        text-align: center;
+        background: #031027;
+        border-top: 1px solid rgba(69,229,214,0.25);
+    }
+
+    footer h2 {
+        color: #ffd86b;
+        margin-bottom: 10px;
+    }
+
+    footer p {
+        color: #8ea6c1;
+        margin: 6px;
+    }
+
+    .footer-star {
+        color: #45e5d6;
+        font-size: 22px;
+    }
+
+    @media(max-width: 700px) {
+        nav {
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        nav a {
+            margin: 0 6px;
+            font-size: 12px;
+        }
+
+        .hero {
+            min-height: 550px;
+        }
+
+        .moon {
+            width: 130px;
+            height: 130px;
+            font-size: 60px;
+        }
+
+        section {
+            padding: 55px 5%;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<!-- ================= NAVIGATION ================= -->
+
+<nav>
+    <div class="logo">✦ Celestia<span> ✧</span></div>
+
+    <div>
+        <a href="#home">Home</a>
+        <a href="#zodiac">Zodiac</a>
+        <a href="#tools">Cosmic Tools</a>
+        <a href="#events">DOM Events</a>
+    </div>
+</nav>
+
+
+<!-- ================= HERO ================= -->
+
+<section class="hero" id="home">
+
+    <div>
+
+        <div class="moon">☾</div>
+
+        <h1>CELESTIA</h1>
+
+        <p>
+            Where the stars meet technology.
+            Explore your zodiac, discover cosmic insights
+            and experience interactive JavaScript powered tools.
+        </p>
+
+        <a class="hero-btn" href="#zodiac">
+            ✨ Explore Your Zodiac
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- ================= ZODIAC ================= -->
+
+<section id="zodiac">
+
+    <div class="section-title">
+        <h2>♈ Your Celestial Zodiac</h2>
+        <p>Click a zodiac sign to reveal its cosmic personality.</p>
+    </div>
+
+    <div class="zodiac-grid">
+
+        <div class="zodiac" onclick="showZodiac('Aries','♈','Courageous, energetic and naturally confident.')">
+            <div class="symbol">♈</div>
+            <h3>Aries</h3>
+            <small>Mar 21 – Apr 19</small>
+        </div>
+
+        <div class="zodiac" onclick="showZodiac('Taurus','♉','Patient, loyal and deeply connected to comfort.')">
+            <div class="symbol">♉</div>
+            <h3>Taurus</h3>
+            <small>Apr 20 – May 20</small>
+        </div>
+
+        <div class="zodiac" onclick="showZodiac('Gemini','♊','Curious, expressive and full of brilliant ideas.')">
+            <div class="symbol">♊</div>
+            <h3>Gemini</h3>
+            <small>May 21 – Jun 20</small>
+        </div>
+
+        <div class="zodiac" onclick="showZodiac('Cancer','♋','Caring, intuitive and emotionally thoughtful.')">
+            <div class="symbol">♋</div>
+            <h3>Cancer</h3>
+            <small>Jun 21 – Jul 22</small>
+        </div>
+
+        <div class="zodiac" onclick="showZodiac('Leo','♌','Confident, creative and born to shine.')">
+            <div class="symbol">♌</div>
+            <h3>Leo</h3>
+            <small>Jul 23 – Aug 22</small>
+        </div>
+
+        <div class="zodiac" onclick="showZodiac('Virgo','♍','Practical, intelligent and detail-oriented.')">
+            <div class="symbol">♍</div>
+            <h3>Virgo</h3>
+            <small>Aug 23 – Sep 22</small>
+        </div>
+
+        <div class="zodiac" onclick="showZodiac('Libra','♎','Balanced, charming and naturally diplomatic.')">
+            <div class="symbol">♎</div>
+            <h3>Libra</h3>
+            <small>Sep 23 – Oct 22</small>
+        </div>
+
+        <div class="zodiac" onclick="showZodiac('Scorpio','♏','Passionate, mysterious and determined.')">
+            <div class="symbol">♏</div>
+            <h3>Scorpio</h3>
+            <small>Oct 23 – Nov 21</small>
+        </div>
+
+        <div class="zodiac" onclick="showZodiac('Sagittarius','♐','Adventurous, optimistic and freedom-loving.')">
+            <div class="symbol">♐</div>
+            <h3>Sagittarius</h3>
+            <small>Nov 22 – Dec 21</small>
+        </div>
+
+        <div class="zodiac" onclick="showZodiac('Capricorn','♑','Disciplined, ambitious and responsible.')">
+            <div class="symbol">♑</div>
+            <h3>Capricorn</h3>
+            <small>Dec 22 – Jan 19</small>
+        </div>
+
+        <div class="zodiac" onclick="showZodiac('Aquarius','♒','Independent, creative and future-minded.')">
+            <div class="symbol">♒</div>
+            <h3>Aquarius</h3>
+            <small>Jan 20 – Feb 18</small>
+        </div>
+
+        <div class="zodiac" onclick="showZodiac('Pisces','♓','Dreamy, compassionate and highly imaginative.')">
+            <div class="symbol">♓</div>
+            <h3>Pisces</h3>
+            <small>Feb 19 – Mar 20</small>
+        </div>
+
+    </div>
+
+    <div id="zodiacResult">
+        <h3 id="zodiacName"></h3>
+        <p id="zodiacDescription"></p>
+    </div>
+
+</section>
+
+
+<!-- ================= JAVASCRIPT TOOLS ================= -->
+
+<section class="tools" id="tools">
+
+    <div class="section-title">
+        <h2>🌌 Cosmic JavaScript Tools</h2>
+        <p>Interactive applications created using DOM elements and JavaScript events.</p>
+    </div>
+
+
+    <div class="tool-grid">
+
+
+        <!-- QUESTION 1 -->
+
+        <div class="card">
+
+            <div class="icon">🔮</div>
+
+            <h3>Word Oracle</h3>
+
+            <p>
+                Enter a sentence and discover the shortest
+                and longest word using JavaScript.
+            </p>
+
+            <input
+                type="text"
+                id="wordInput"
+                placeholder="Example: Web Development Tutorial"
+            >
+
+            <button onclick="findWords()">
+                ✨ Reveal Words
+            </button>
+
+            <div class="result" id="wordResult"></div>
+
+        </div>
+
+
+        <!-- QUESTION 2 -->
+
+        <div class="card">
+
+            <div class="icon">⚖️</div>
+
+            <h3>Cosmic BMI</h3>
+
+            <p>
+                Calculate your Body Mass Index and discover
+                your body type.
+            </p>
+
+            <input
+                type="number"
+                id="weight"
+                placeholder="Weight in kg"
+            >
+
+            <input
+                type="number"
+                id="height"
+                placeholder="Height in metres"
+            >
+
+            <button onclick="calculateBMI()">
+                🌙 Calculate BMI
+            </button>
+
+            <div class="result" id="bmiResult"></div>
+
+            <div class="bmi-meter"></div>
+
+        </div>
+
+
+        <!-- QUESTION 3 -->
+
+        <div class="card">
+
+            <div class="icon">🍎</div>
+
+            <h3>Celestial Fruit Farm</h3>
+
+            <p>
+                Enter rows and columns to generate a magical
+                fruit garden randomly.
+            </p>
+
+            <input
+                type="number"
+                id="rows"
+                placeholder="Number of rows"
+                min="1"
+                max="8"
+            >
+
+            <input
+                type="number"
+                id="columns"
+                placeholder="Number of columns"
+                min="1"
+                max="8"
+            >
+
+            <button onclick="growGarden()">
+                🌱 Plant Garden
+            </button>
+
+            <div class="garden" id="garden"></div>
+
+        </div>
+
+
+        <!-- QUESTION 4 -->
+
+        <div class="card">
+
+            <div class="icon">💱</div>
+
+            <h3>Star Currency Converter</h3>
+
+            <p>
+                Convert Indian Rupees and US Dollars using
+                JavaScript dropdown selection.
+            </p>
+
+            <input
+                type="number"
+                id="currencyData"
+                placeholder="Enter amount"
+            >
+
+            <select id="from">
+                <option value="INR">Indian Rupee</option>
+                <option value="USD">US Dollar</option>
+            </select>
+
+            <select id="to">
+                <option value="USD">US Dollar</option>
+                <option value="INR">Indian Rupee</option>
+            </select>
+
+            <button onclick="convertCurrency()">
+                ✨ Convert
+            </button>
+
+            <div class="result" id="currencyResult"></div>
+
+        </div>
+
+
+        <!-- QUESTION 5 -->
+
+        <div class="card">
+
+            <div class="icon">🪙</div>
+
+            <h3>Cosmic Coin Flip</h3>
+
+            <p>
+                Flip the cosmic coin and randomly generate
+                heads or tails.
+            </p>
+
+            <div class="coin-area">
+
+                <div id="coin">☀️</div>
+
+                <button onclick="flipCoin()">
+                    🪙 Flip!
+                </button>
+
+                <div class="counts">
+
+                    <div>
+                        Heads
+                        <strong id="num_heads">0</strong>
+                    </div>
+
+                    <div>
+                        Tails
+                        <strong id="num_tails">0</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- QUESTION 6 -->
+
+        <div class="card">
+
+            <div class="icon">🎂</div>
+
+            <h3>Birthday Cake Order</h3>
+
+            <p>
+                Calculate cake cost including 9% tax
+                and the selected tip.
+            </p>
+
+            <input
+                type="number"
+                id="small"
+                placeholder="Number of 1/2 kg cakes"
+                min="0"
+            >
+
+            <input
+                type="number"
+                id="medium"
+                placeholder="Number of 1 kg cakes"
+                min="0"
+            >
+
+            <input
+                type="number"
+                id="large"
+                placeholder="Number of 2 kg cakes"
+                min="0"
+            >
+
+            <div class="radio-group">
+
+                <label>
+                    <input type="radio" name="tip" value="10">
+                    10%
+                </label>
+
+                <label>
+                    <input type="radio" name="tip" value="15" checked>
+                    15%
+                </label>
+
+                <label>
+                    <input type="radio" name="tip" value="20">
+                    20%
+                </label>
+
+            </div>
+
+            <button onclick="calculateCake()">
+                🎂 Calculate Order
+            </button>
+
+            <div class="result" id="cakeResult"></div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= DOM EVENTS ================= -->
+
+<section id="events">
+
+    <div class="section-title">
+        <h2>⚡ DOM & Event Laboratory</h2>
+        <p>
+            Demonstration of JavaScript events and DOM manipulation.
+        </p>
+    </div>
+
+    <div class="dom-demo">
+
+        <p>
+            Click the buttons below and watch the HTML element
+            change dynamically.
+        </p>
+
+        <div id="demoText">
+            ✦ The stars are waiting...
+        </div>
+
+        <div class="event-buttons">
+
+            <button onclick="changeMessage()">
+                🖱️ Click Event
+            </button>
+
+            <button ondblclick="doubleMessage()">
+                ✨ Double Click
+            </button>
+
+            <button onmouseover="mouseOverMessage()">
+                🌟 Mouse Over
+            </button>
+
+            <button onmouseout="mouseOutMessage()">
+                🌙 Mouse Out
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer>
+
+    <div class="footer-star">✦ ✧ ✦</div>
+
+    <h2>CELESTIA</h2>
+
+    <p>Astrology • Horoscope • JavaScript • DOM • Events</p>
+
+    <p>
+        Ex.No: 05 — JavaScript DOM Elements and Events
+    </p>
+
+    <p>
+        Designed as an interactive Web Technology Laboratory project
+    </p>
+
+</footer>
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script>
+
+    /* =========================================
+       ZODIAC DISPLAY
+       DOM manipulation using getElementById()
+    ========================================= */
+
+    function showZodiac(name, symbol, description) {
+
+        document.getElementById("zodiacResult").style.display = "block";
+
+        document.getElementById("zodiacName").innerHTML =
+            symbol + " " + name;
+
+        document.getElementById("zodiacDescription").innerHTML =
+            description;
+    }
+
+
+    /* =========================================
+       QUESTION 1
+       SHORTEST AND LONGEST WORD
+    ========================================= */
+
+    function findWords() {
+
+        var text = document.getElementById("wordInput").value;
+
+        if (text.trim() === "") {
+
+            document.getElementById("wordResult").innerHTML =
+                "Please enter a sentence.";
+
+            return;
+        }
+
+        var words = text.trim().split(/\s+/);
+
+        var shortest = words[0];
+        var longest = words[0];
+
+        for (var i = 1; i < words.length; i++) {
+
+            if (words[i].length < shortest.length) {
+                shortest = words[i];
+            }
+
+            if (words[i].length > longest.length) {
+                longest = words[i];
+            }
+        }
+
+        document.getElementById("wordResult").innerHTML =
+            "Shortest: <b>" + shortest +
+            "</b><br>Longest: <b>" + longest + "</b>";
+    }
+
+
+    /* =========================================
+       QUESTION 2
+       BMI CALCULATOR
+    ========================================= */
+
+    function calculateBMI() {
+
+        var weight =
+            parseFloat(document.getElementById("weight").value);
+
+        var height =
+            parseFloat(document.getElementById("height").value);
+
+        if (!weight || !height || height <= 0) {
+
+            document.getElementById("bmiResult").innerHTML =
+                "Please enter valid weight and height.";
+
+            return;
+        }
+
+        var bmi = weight / (height * height);
+
+        bmi = bmi.toFixed(2);
+
+        var type;
+
+        if (bmi < 18) {
+            type = "Underweight";
+        }
+        else if (bmi <= 25) {
+            type = "Normal";
+        }
+        else if (bmi <= 30) {
+            type = "Overweight";
+        }
+        else {
+            type = "Obese";
+        }
+
+        document.getElementById("bmiResult").innerHTML =
+            "Your BMI is <b>" + bmi +
+            "</b><br>Body Type: <b>" + type + "</b>";
+    }
+
+
+    /* =========================================
+       QUESTION 3
+       FRUIT FARM
+    ========================================= */
+
+    function growGarden() {
+
+        var rows =
+            parseInt(document.getElementById("rows").value);
+
+        var columns =
+            parseInt(document.getElementById("columns").value);
+
+        var garden =
+            document.getElementById("garden");
+
+        garden.innerHTML = "";
+
+        if (!rows || !columns || rows <= 0 || columns <= 0) {
+
+            garden.innerHTML =
+                "Enter valid rows and columns.";
+
+            return;
+        }
+
+        garden.style.gridTemplateColumns =
+            "repeat(" + columns + ", 55px)";
+
+        var fruits = ["🍎", "🍊"];
+
+        for (var i = 0; i < rows; i++) {
+
+            for (var j = 0; j < columns; j++) {
+
+                var fruit = document.createElement("div");
+
+                fruit.className = "fruit";
+
+                var random =
+                    Math.floor(Math.random() * 2);
+
+                fruit.innerHTML = fruits[random];
+
+                garden.appendChild(fruit);
+            }
+        }
+    }
+
+
+    /* =========================================
+       QUESTION 4
+       CURRENCY CONVERTER
+    ========================================= */
+
+    function convertCurrency() {
+
+        var data =
+            parseFloat(document.getElementById("currencyData").value);
+
+        var from =
+            document.getElementById("from").value;
+
+        var to =
+            document.getElementById("to").value;
+
+        if (isNaN(data)) {
+
+            document.getElementById("currencyResult").innerHTML =
+                "Please enter an amount.";
+
+            return;
+        }
+
+        var answer;
+
+        if (from === "INR" && to === "USD") {
+
+            answer = data * 0.015;
+
+            document.getElementById("currencyResult").innerHTML =
+                "Result: <b>$" + answer.toFixed(2) + "</b>";
+        }
+
+        else if (from === "USD" && to === "INR") {
+
+            answer = data * 67.12;
+
+            document.getElementById("currencyResult").innerHTML =
+                "Result: <b>₹" + answer.toFixed(2) + "</b>";
+        }
+
+        else {
+
+            document.getElementById("currencyResult").innerHTML =
+                "Result: <b>" + data + "</b>";
+        }
+    }
+
+
+    /* =========================================
+       QUESTION 5
+       COIN FLIP
+    ========================================= */
+
+    var heads = 0;
+    var tails = 0;
+
+    function flipCoin() {
+
+        var coin = document.getElementById("coin");
+
+        coin.classList.remove("flip-animation");
+
+        void coin.offsetWidth;
+
+        coin.classList.add("flip-animation");
+
+        var result = Math.floor(Math.random() * 2);
+
+        if (result === 0) {
+
+            heads++;
+
+            coin.innerHTML = "☀️";
+
+        }
+        else {
+
+            tails++;
+
+            coin.innerHTML = "🌙";
+        }
+
+        document.getElementById("num_heads").innerHTML =
+            heads;
+
+        document.getElementById("num_tails").innerHTML =
+            tails;
+    }
+
+
+    /* =========================================
+       QUESTION 6
+       BIRTHDAY CAKE ORDER
+    ========================================= */
+
+    function calculateCake() {
+
+        var small =
+            parseInt(document.getElementById("small").value) || 0;
+
+        var medium =
+            parseInt(document.getElementById("medium").value) || 0;
+
+        var large =
+            parseInt(document.getElementById("large").value) || 0;
+
+        var tip =
+            parseInt(
+                document.querySelector(
+                    'input[name="tip"]:checked'
+                ).value
+            );
+
+        var cost =
+            (small * 100) +
+            (medium * 200) +
+            (large * 400);
+
+        var tax = cost * 0.09;
+
+        var afterTax = cost + tax;
+
+        var tipAmount = afterTax * tip / 100;
+
+        var total = afterTax + tipAmount;
+
+        document.getElementById("cakeResult").innerHTML =
+            "Cake Cost: ₹" + cost.toFixed(2) +
+            "<br>Tax (9%): ₹" + tax.toFixed(2) +
+            "<br>Tip (" + tip + "%): ₹" + tipAmount.toFixed(2) +
+            "<br><b>Total: ₹" + total.toFixed(2) + "</b>";
+    }
+
+
+    /* =========================================
+       DOM EVENTS DEMONSTRATION
+    ========================================= */
+
+    function changeMessage() {
+
+        document.getElementById("demoText").innerHTML =
+            "✨ You clicked the stars! Welcome to Celestia.";
+    }
+
+
+    function doubleMessage() {
+
+        document.getElementById("demoText").innerHTML =
+            "🌌 Double click detected — the universe responded!";
+    }
+
+
+    function mouseOverMessage() {
+
+        document.getElementById("demoText").innerHTML =
+            "⭐ The cosmic energy has been activated!";
+    }
+
+
+    function mouseOutMessage() {
+
+        document.getElementById("demoText").innerHTML =
+            "🌙 The stars are waiting...";
+    }
+
+
+    /* =========================================
+       PAGE LOAD EVENT
+    ========================================= */
+
+    window.onload = function() {
+
+        console.log(
+            "Celestia Astrology Website Loaded Successfully!"
+        );
+
+    };
+
+</script>
+
+</body>
+</html>
+
+<footer>
+
+    <div class="footer-star">✦ ✧ ✦</div>
+
+    <h2>CELESTIA</h2>
+
+    <p>Astrology • Horoscope • JavaScript • DOM • Events</p>
+
+    <p>
+        Ex.No: 05 — JavaScript DOM Elements and Events
+    </p>
+
+    <p>
+        Designed as an interactive Web Technology Laboratory project
+    </p>
+
+    <p style="color:#ffd86b; font-weight:bold; margin-top:15px;">
+        Register No: URK24CS1065
+    </p>
+
+</footer>
